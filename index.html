@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#21170f">
+<title>Una carta para Bonita</title>
+<style>
+:root{
+  --ink:#302015; --paper:#e8d2a9; --paper2:#d9bd8d; --dark:#21170f;
+  --gold:#9a7040; --shadow:rgba(0,0,0,.48);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
+body{
+  min-height:100vh; overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(155,112,63,.18),transparent 50%),
+    linear-gradient(135deg,#382719,#17110c 75%);
+}
+button{font:inherit}
+.scene{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:28px 16px 38px;position:relative;isolation:isolate;
+}
+.scene:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;z-index:-1;
+  background-image:radial-gradient(#d9b987 .65px,transparent .65px);
+  background-size:7px 7px;
+}
+.hint{position:absolute;top:22px;left:12px;right:12px;text-align:center;color:#d8c09b;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
+.envelope-wrap{width:min(440px,92vw);height:290px;position:relative;perspective:1200px;cursor:pointer;filter:drop-shadow(0 22px 22px rgba(0,0,0,.42));transition:opacity .7s,transform .7s}
+.envelope{
+ position:absolute;inset:0;border-radius:5px 5px 12px 12px;
+ background:linear-gradient(145deg,#b88b53,#7b512e 72%,#5a3923);
+ overflow:visible;
+}
+.envelope:before{
+ content:"";position:absolute;inset:12px;border:1px solid rgba(245,218,170,.35);border-radius:3px;
+}
+.env-pocket{
+ position:absolute;inset:0;z-index:3;
+ background:linear-gradient(145deg,#a87842,#704526);
+ clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
+ border-radius:5px 5px 12px 12px;
+}
+.env-pocket:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(30deg,rgba(40,20,8,.15),transparent 50%,rgba(255,220,160,.13));
+}
+.env-flap{
+ position:absolute;inset:0 0 auto;height:72%;z-index:5;transform-origin:top center;
+ background:linear-gradient(160deg,#d0a36a,#98673a);
+ clip-path:polygon(0 0,100% 0,50% 100%);
+ transition:transform 1s cubic-bezier(.2,.75,.25,1),z-index .1s 0s;
+ backface-visibility:hidden;
+}
+.seal{
+ position:absolute;z-index:6;left:50%;top:54%;transform:translate(-50%,-50%);
+ width:66px;height:66px;border-radius:50%;
+ display:grid;place-items:center;color:#e4c59a;font-size:30px;
+ background:radial-gradient(circle at 35% 30%,#9d4b35,#542018 68%,#2e110d);
+ border:3px ridge #a66a48;box-shadow:0 4px 9px #30190f, inset 0 0 0 4px rgba(30,8,5,.35);
+ transition:opacity .35s,transform .45s;
+}
+.env-label{position:absolute;z-index:4;bottom:25px;left:0;right:0;text-align:center;color:#edcf9e;font-style:italic;font-size:1.1rem;text-shadow:0 1px 2px #422916}
+.letter-peek{
+ position:absolute;left:7%;right:7%;height:90%;bottom:4%;z-index:2;
+ background:linear-gradient(135deg,#ead9b8,#c9a879);
+ box-shadow:0 4px 12px #2b1a10;transition:transform 1s cubic-bezier(.2,.75,.25,1);
+}
+.envelope-wrap.open .env-flap{transform:rotateX(180deg);z-index:1}
+.envelope-wrap.open .seal{opacity:0;transform:translate(-50%,-30%) scale(.5)}
+.envelope-wrap.open .letter-peek{transform:translateY(-75%)}
+.envelope-wrap.open{transform:translateY(70px) scale(.92);opacity:0;pointer-events:none}
+.open-instruction{position:absolute;top:calc(50% + 165px);color:#d8c09b;font-size:.9rem;letter-spacing:.04em;text-align:center;width:100%;transition:opacity .3s}
+.envelope-wrap.open~.open-instruction{opacity:0}
+.book-stage{
+ width:min(720px,96vw);display:none;opacity:0;transform:translateY(24px) scale(.98);
+ transition:opacity .7s,transform .7s;perspective:1800px;
+}
+.book-stage.visible{display:block}
+.book-stage.ready{opacity:1;transform:none}
+.book-topline{color:#d8c09b;text-align:center;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;margin:0 0 14px}
+.book{
+ position:relative;width:100%;height:min(720px,calc(100vh - 150px));min-height:500px;
+ display:flex;align-items:stretch;justify-content:center;
+ filter:drop-shadow(0 22px 25px rgba(0,0,0,.42));
+}
+.page-stack{position:relative;width:min(560px,100%);height:100%;transform-style:preserve-3d}
+.page{
+ position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;
+ transition:transform 1.05s cubic-bezier(.62,.02,.25,1);
+ cursor:pointer;
+}
+.page.turned{transform:rotateY(-180deg)}
+.page-face{
+ position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;
+ padding:clamp(28px,5vw,54px) clamp(26px,6vw,66px);
+ background:
+  radial-gradient(ellipse at 12% 10%,rgba(255,255,255,.42),transparent 30%),
+  radial-gradient(ellipse at 90% 90%,rgba(117,70,29,.16),transparent 36%),
+  repeating-linear-gradient(0deg,rgba(92,58,27,.025) 0 1px,transparent 1px 4px),
+  linear-gradient(115deg,#f0dfbd,#dfc69c 54%,#ead7b1);
+ border:1px solid #b99564;
+ box-shadow:inset 0 0 34px rgba(104,67,31,.18),inset 0 0 0 8px rgba(255,248,222,.18);
+}
+.page-face:before{content:"";position:absolute;inset:12px;border:1px solid rgba(128,88,48,.25);pointer-events:none}
+.page-face:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.23;background-image:radial-gradient(#76532e .55px,transparent .55px);background-size:5px 5px}
+.page-back{transform:rotateY(180deg);background:linear-gradient(110deg,#d6bb8c,#ecd9b6)}
+.page-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.ornament{text-align:center;color:#673c2b;font-size:1.45rem;letter-spacing:.35em;margin:0 0 20px}
+.letter-heading{text-align:center;font-style:italic;font-size:clamp(1.3rem,3vw,1.8rem);margin:0 0 22px;color:#513321}
+.letter-text{font-size:clamp(1rem,1.8vw,1.16rem);line-height:1.82;white-space:normal;text-align:justify}
+.letter-text p{margin:0 0 1.05em}
+.letter-text p.indent{text-indent:1.5em}
+.page-number{margin-top:auto;padding-top:14px;text-align:center;color:#8b6846;font-size:.82rem;letter-spacing:.18em}
+.signature{margin-top:auto;text-align:right;font-style:italic;font-size:1.25rem;line-height:1.7;padding:20px 10px 0}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px;color:#e1c9a5}
+.nav-btn{
+ border:1px solid rgba(218,190,148,.55);background:rgba(35,23,14,.45);color:#ead7b7;
+ padding:10px 17px;border-radius:2px;cursor:pointer;letter-spacing:.05em;
+ transition:background .2s,transform .2s;
+}
+.nav-btn:hover:not(:disabled){background:rgba(129,86,46,.55);transform:translateY(-2px)}
+.nav-btn:disabled{opacity:.28;cursor:default}
+.counter{font-size:.82rem;letter-spacing:.12em;min-width:66px;text-align:center}
+.footer-note{text-align:center;color:#a98b66;font-size:.72rem;margin-top:12px;letter-spacing:.08em}
+@media(max-width:560px){
+ .scene{padding:52px 10px 22px;align-items:center}
+ .book{height:calc(100svh - 170px);min-height:480px}
+ .page-face{padding:27px 25px}
+ .letter-text{font-size:clamp(.88rem,3.6vw,1rem);line-height:1.65}
+ .ornament{margin-bottom:12px}
+ .letter-heading{margin-bottom:14px}
+ .controls{gap:10px;margin-top:12px}
+ .nav-btn{padding:9px 12px;font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<main class="scene">
+  <div class="hint">Una pequeña correspondencia para un día especial</div>
+
+  <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Abrir la carta">
+    <div class="envelope">
+      <div class="letter-peek"></div>
+      <div class="env-pocket"></div>
+      <div class="env-flap"></div>
+      <div class="seal">♥</div>
+      <div class="env-label">Para Bonita</div>
+    </div>
+  </div>
+  <div class="open-instruction" id="openHint">Pulsa el sobre para abrir la carta</div>
+
+  <section class="book-stage" id="bookStage" aria-label="Carta de cumpleaños">
+    <p class="book-topline">Correspondencia · 29 de diciembre</p>
+    <div class="book">
+      <div class="page-stack" id="pageStack">
+        <article class="page" data-page="0" style="z-index:3">
+          <div class="page-face">
+            <div class="page-content">
+              <div class="ornament">❧ ♥ ❧</div>
+              <h1 class="letter-heading">Para Bonita,</h1>
+              <div class="letter-text">
+                <p>¿Hola, bonita? ¿Qué esperabas, que hoy me olvidara de ti?</p>
+                <p>¿Cómo podría olvidarme de la persona que me ha sacado risas hasta cuando no las había? Con la que me he sentido pertenecer sin la necesidad de adaptarme a ella. La que siempre tiene una idea que podría meternos en un lío, pero en mi mente sale solo el seguirla y que pase lo que deba pasar.</p>
+                <p>En este tu día, 20 años ya, y solo puedo sentirme feliz de formar parte de tu vida.</p>
+              </div>
+              <div class="page-number">— I —</div>
+            </div>
+          </div>
+          <div class="page-face page-back"></div>
+        </article>
+
+        <article class="page" data-page="1" style="z-index:2">
+          <div class="page-face">
+            <div class="page-content">
+              <div class="ornament">❧ ✦ ❧</div>
+              <div class="letter-text">
+                <p>Eres una persona increíble, amable, risueña, divertida; contigo no es necesario tener que llenar silencios incómodos. Pero también he visto a la joven que se esfuerza, aunque sabe que puede con algo, le da miedo fallar y decepcionar.</p>
+                <p>Y eso es lo que más especial te hace: no todo lo que logras, no cómo te ves (sabemos que tienes el ego por las nubes, no te lo subiré más), no tu inteligencia. Eso solo son una extensión de ti, algo que suma a quien eres.</p>
+                <p>Una chica increíble, con uno de los corazones más puros que conozco, y me siento honrado de haber conseguido el privilegio de ganarme tu confianza.</p>
+              </div>
+              <div class="page-number">— II —</div>
+            </div>
+          </div>
+          <div class="page-face page-back"></div>
+        </article>
+
+        <article class="page" data-page="2" style="z-index:1">
+          <div class="page-face">
+            <div class="page-content">
+              <div class="ornament">❧ ♥ ❧</div>
+              <div class="letter-text">
+                <p>Eres alguien hermosa tanto por dentro como por fuera, con una nobleza que sinceramente a veces me preocupa que te lastimen. Tu luz es preciosa y todos los que estamos a tu lado nos sentimos orgullosos y felices de estar junto a ti, o al menos yo así me siento.</p>
+                <p>Le pido a Dios que, en este día que celebramos otro año más de tu vida, todo haya sido y sea excelente; que tu vida esté siempre llena de momentos hermosos, de recuerdos que te calienten el corazón, de risas, de momentos que aunque parezcan pequeños, alegren tu alma y la regocijen.</p>
+              </div>
+              <div class="page-number">— III —</div>
+            </div>
+          </div>
+          <div class="page-face page-back"></div>
+        </article>
+
+        <article class="page" data-page="3" style="z-index:0">
+          <div class="page-face">
+            <div class="page-content">
+              <div class="ornament">❧ ✦ ❧</div>
+              <div class="letter-text">
+                <p>Que Dios sea tu consuelo en los días que sientas que nada va bien, que guíe tus pasos cuando no encuentres el camino a lo que deseas, que te proteja de aquello que pueda ensombrecer tu corazón.</p>
+                <p>Y por sobre todo, que siempre tengas motivos para sonreír día con día.</p>
+              </div>
+              <div class="signature">
+                ¡Feliz cumpleaños, Bonita!<br>
+                Vamos por otro año más aguantándome. 
+                <div class="ornament" style="margin-top:22px">❦</div>
+              </div>
+              <div class="page-number">— IV —</div>
+            </div>
+          </div>
+          <div class="page-face page-back"></div>
+        </article>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="nav-btn" id="prev" type="button" disabled>← Anterior</button>
+      <span class="counter" id="counter">1 / 4</span>
+      <button class="nav-btn" id="next" type="button">Siguiente →</button>
+    </div>
+    <p class="footer-note">Pulsa los bordes de la hoja o desliza para pasarla</p>
+  </section>
+</main>
+<script>
+(() => {
+ const envelope = document.getElementById('envelope');
+ const stage = document.getElementById('bookStage');
+ const pages = [...document.querySelectorAll('.page')];
+ const prev = document.getElementById('prev');
+ const next = document.getElementById('next');
+ const counter = document.getElementById('counter');
+ let opened = false, current = 0, touchStartX = 0;
+
+ function openLetter(){
+   if(opened) return;
+   opened = true;
+   envelope.classList.add('open');
+   setTimeout(() => {
+     envelope.style.display = 'none';
+     stage.classList.add('visible');
+     requestAnimationFrame(() => stage.classList.add('ready'));
+   }, 850);
+ }
+ envelope.addEventListener('click', openLetter);
+ envelope.addEventListener('keydown', e => {
+   if(e.key === 'Enter' || e.key === ' '){e.preventDefault();openLetter();}
+ });
+
+ function update(){
+   pages.forEach((page,i) => {
+     page.classList.toggle('turned', i < current);
+     page.style.zIndex = String(pages.length - i);
+   });
+   prev.disabled = current === 0;
+   next.disabled = current === pages.length - 1;
+   counter.textContent = `${current + 1} / ${pages.length}`;
+ }
+ function forward(){ if(current < pages.length - 1){current++;update();} }
+ function backward(){ if(current > 0){current--;update();} }
+ next.addEventListener('click', forward);
+ prev.addEventListener('click', backward);
+ document.getElementById('pageStack').addEventListener('click', e => {
+   if(e.target.closest('button')) return;
+   const rect = e.currentTarget.getBoundingClientRect();
+   if(e.clientX > rect.left + rect.width * .55) forward();
+   else backward();
+ });
+ const stack = document.getElementById('pageStack');
+ stack.addEventListener('touchstart', e => {touchStartX=e.changedTouches[0].screenX;},{passive:true});
+ stack.addEventListener('touchend', e => {
+   const delta=e.changedTouches[0].screenX-touchStartX;
+   if(Math.abs(delta)>45){delta<0?forward():backward();}
+ },{passive:true});
+ document.addEventListener('keydown', e => {
+   if(!opened) return;
+   if(e.key==='ArrowRight') forward();
+   if(e.key==='ArrowLeft') backward();
+ });
+ update();
+})();
+</script>
+</body>
+</html>
